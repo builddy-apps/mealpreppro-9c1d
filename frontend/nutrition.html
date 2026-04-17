@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MealFlow - Nutrition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d', 950: '#052e16' },
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12', 950: '#431407' },
+            breakfast: { bg: '#fef9c3', text: '#854d0e', darkBg: '#422006', darkText: '#fef9c3' },
+            lunch: { bg: '#dcfce7', text: '#166534', darkBg: '#14532d', darkText: '#dcfce7' },
+            dinner: { bg: '#dbeafe', text: '#1e40af', darkBg: '#1e3a8a', darkText: '#dbeafe' },
+            snack: { bg: '#fce7f3', text: '#9d174d', darkBg: '#831843', darkText: '#fce7f3' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes grow-bar { from { height: 0; } }
+    .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+    .bar-animate { animation: grow-bar 0.6s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+  <header class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <span class="text-lg font-bold text-slate-900 dark:text-white">MealFlow</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="dashboard.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Dashboard</a>
+        <a href="calendar.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Calendar</a>
+        <a href="recipes.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Recipes</a>
+        <a href="grocery.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Grocery List</a>
+        <a href="pantry.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Pantry</a>
+        <a href="nutrition.html" class="px-3 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50 rounded-lg">Nutrition</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="dark-toggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all focus:ring-2 focus:ring-primary-500" aria-label="Toggle dark mode">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-24 pb-8">
+    <div id="loading-state" class="flex flex-col items-center justify-center min-h-96">
+      <div class="w-12 h-12 border-4 border-primary-200 dark:border-primary-800 border-t-primary-600 rounded-full animate-spin"></div>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">Loading nutrition data...</p>
+    </div>
+
+    <div id="nutrition-content" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+        <div class="flex items-center gap-3">
+          <button id="prev-week" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h2 id="week-display" class="text-lg font-semibold text-slate-900 dark:text-white min-w-[180px] text-center">This Week</h2>
+          <button id="next-week" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <button id="export-btn" class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Export Report
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Avg Calories</p>
+          <p id="avg-calories" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
+          <p id="goal-calories" class="text-xs text-slate-500 mt-1">Goal: 2000</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Protein</p>
+          <p id="avg-protein" class="text-2xl font-bold text-primary-600 dark:text-primary-400 mt-1">0g</p>
+          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-2"><div id="bar-protein" class="bg-primary-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Carbs</p>
+          <p id="avg-carbs" class="text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">0g</p>
+          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-2"><div id="bar-carbs" class="bg-yellow-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Fat</p>
+          <p id="avg-fat" class="text-2xl font-bold text-accent-600 dark:text-accent-400 mt-1">0g</p>
+          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-2"><div id="bar-fat" class="bg-accent-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in" style="animation-delay: 0.2s;">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Weekly Calorie & Macro Breakdown</h3>
+          <div id="chart-container" class="h-64 flex items-end justify-between gap-1 sm:gap-2 px-2"></div>
+          <div class="flex items-center justify-center gap-6 mt-4 text-xs text-slate-600 dark:text-slate-400">
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-primary-500"></div> Protein</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-yellow-500"></div> Carbs</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-accent-500"></div> Fat</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Macro Distribution</h3>
+          <div class="flex justify-around items-center h-48">
+            <div class="flex flex-col items-center gap-2">
+              <div class="relative w-24 h-24">
+                <svg class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-200 dark:text-slate-700" /><circle id="ring-protein" cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="text-primary-500 transition-all duration-1000" /></svg>
+                <span class="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-700 dark:text-slate-300" id="ring-protein-pct">0%</span>
+              </div>
+              <span class="text-xs text-slate-500 font-medium">Protein</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="relative w-24 h-24">
+                <svg class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-200 dark:text-slate-700" /><circle id="ring-carbs" cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="text-yellow-500 transition-all duration-1000" /></svg>
+                <span class="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-700 dark:text-slate-300" id="ring-carbs-pct">0%</span>
+              </div>
+              <span class="text-xs text-slate-500 font-medium">Carbs</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="relative w-24 h-24">
+                <svg class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-200 dark:text-slate-700" /><circle id="ring-fat" cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="text-accent-500 transition-all duration-1000" /></svg>
+                <span class="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-700 dark:text-slate-300" id="ring-fat-pct">0%</span>
+              </div>
+              <span class="text-xs text-slate-500 font-medium">Fat</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-fade-in" style="animation-delay: 0.3s;">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="text-lg font-semibold text-slate-900 dark:text-white">Daily Totals</h3></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-500 uppercase bg-slate-50 dark:bg-slate-800">
+              <tr>
+                <th class="px-4 py-3">Day</th>
+                <th class="px-4 py-3">Calories</th>
+                <th class="px-4 py-3 hidden sm:table-cell">Protein</th>
+                <th class="px-4 py-3 hidden sm:table-cell">Carbs</th>
+                <th class="px-4 py-3 hidden sm:table-cell">Fat</th>
+                <th class="px-4 py-3 text-right">Meals</th>
+              </tr>
+            </thead>
+            <tbody id="daily-table-body" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="error-state" class="hidden flex flex-col items-center justify-center min-h-96 text-center">
+      <div class="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Unable to load nutrition data</h2>
+      <p id="error-message" class="text-slate-600 dark:text-slate-400 mb-4 max-w-md">An error occurred while fetching your nutrition summary.</p>
+      <button onclick="location.reload()" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors">Try Again</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { fetchWithAuth, toast, dateUtils, darkMode } from './app.js';
+    import { checkAuthAndRedirect, isAuthenticated } from './auth-client.js';
+
+    let currentWeekStart = dateUtils.getWeekStart();
+    let nutritionData = null;
+
+    document.getElementById('dark-toggle').addEventListener('click', () => darkMode.toggle());
+    document.getElementById('prev-week').addEventListener('click', () => changeWeek(-1));
+    document.getElementById('next-week').addEventListener('click', () => changeWeek(1));
+    document.getElementById('export-btn').addEventListener('click', exportReport);
+
+    async function init() {
+      if (!isAuthenticated()) { checkAuthAndRedirect(true); return; }
+      await loadNutritionData();
+    }
+
+    async function changeWeek(direction) {
+      currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+      await loadNutritionData();
+    }
+
+    async function loadNutritionData() {
+      showLoading(true);
+      try {
+        const weekStartStr = dateUtils.toISODate(currentWeekStart);
+        const result = await fetchWithAuth(`/api/nutrition/summary?week_start=${weekStartStr}`);
+        if (result.success && result.data) {
+          nutritionData = result.data;
+          renderDashboard();
+          document.getElementById('nutrition-content').classList.remove('hidden');
+        } else {
+          nutritionData = generateEmptyData();
+          renderDashboard();
+          document.getElementById('nutrition-content').classList.remove('hidden');
+          toast.info('No nutrition data for this week yet.');
+        }
+      } catch (error) {
+        console.error('Failed to load nutrition:', error);
+        document.getElementById('error-message').textContent = error.message;
+        document.getElementById('error-state').classList.remove('hidden');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function generateEmptyData() {
+      return {
+        daily: dateUtils.getWeekDates(currentWeekStart).map(d => ({ date: dateUtils.toISODate(d), calories: 0, protein: 0, carbs: 0, fat: 0, meal_count: 0 })),
+        averages: { calories: 0, protein: 0, carbs: 0, fat: 0 },
+        goals: { calories: 2000, protein: 150, carbs: 250, fat: 65 }
+      };
+    }
+
+    function renderDashboard() {
+      const weekEnd = new Date(currentWeekStart); weekEnd.setDate(weekEnd.getDate() + 6);
+      document.getElementById('week-display').textContent = `${dateUtils.formatDate(currentWeekStart, 'short')} - ${dateUtils.formatDate(weekEnd, 'short')}`;
+      const { daily, averages, goals } = nutritionData;
+
+      document.getElementById('avg-calories').textContent = Math.round(averages.calories);
+      document.getElementById('goal-calories').textContent = `Goal: ${goals.calories}`;
+      document.getElementById('avg-protein').textContent = `${Math.round(averages.protein)}g`;
+      document.getElementById('avg-carbs').textContent = `${Math.round(averages.carbs)}g`;
+      document.getElementById('avg-fat').textContent = `${Math.round(averages.fat)}g`;
+
+      document.getElementById('bar-protein').style.width = `${Math.min((averages.protein / goals.protein) * 100, 100)}%`;
+      document.getElementById('bar-carbs').style.width = `${Math.min((averages.carbs / goals.carbs) * 100, 100)}%`;
+      document.getElementById('bar-fat').style.width = `${Math.min((averages.fat / goals.fat) * 100, 100)}%`;
+
+      renderChart(daily, goals.calories);
+
+      const totalCals = averages.protein * 4 + averages.carbs * 4 + averages.fat * 9;
+      updateRing('protein', totalCals > 0 ? (averages.protein * 4 / totalCals) * 100 : 0);
+      updateRing('carbs', totalCals > 0 ? (averages.carbs * 4 / totalCals) * 100 : 0);
+      updateRing('fat', totalCals > 0 ? (averages.fat * 9 / totalCals) * 100 : 0);
+
+      renderTable(daily);
+    }
+
+    function renderChart(daily, maxCalories) {
+      const container = document.getElementById('chart-container'); container.innerHTML = '';
+      daily.forEach(day => {
+        const heightPct = Math.min((day.calories / maxCalories) * 100, 100) || 2;
+        const pHeight = day.calories > 0 ? (day.protein * 4 / day.calories) * 100 : 0;
+        const cHeight = day.calories > 0 ? (day.carbs * 4 / day.calories) * 100 : 0;
+        const fHeight = day.calories > 0 ? (day.fat * 9 / day.calories) * 100 : 0;
+        const dayName = new Date(day.date).toLocaleDateString('en-US', { weekday: 'narrow' });
+        const isToday = dateUtils.isSameDay(day.date, new Date());
+        
+        const bar = document.createElement('div');
+        bar.className = 'flex-1 flex flex-col justify-end items-center group cursor-pointer';
+        bar.innerHTML = `
+          <div class="relative w-full max-w-[40px] rounded-t-sm overflow-hidden bar-animate" style="height: ${heightPct}%;">
+             <div class="absolute bottom-0 w-full bg-primary-500 transition-all hover:opacity-90" style="height: ${pHeight}%"></div>
+             <div class="absolute bottom-0 w-full bg-yellow-500 transition-all hover:opacity-90" style="height: ${cHeight}%; margin-bottom: ${pHeight}%"></div>
+             <div class="absolute bottom-0 w-full bg-accent-500 transition-all hover:opacity-90" style="height: ${fHeight}%; margin-bottom: ${pHeight + cHeight}%"></div>
+          </div>
+          <span class="text-xs mt-2 ${isToday ? 'font-bold text-primary-600 dark:text-primary-400' : 'text-slate-500'}">${dayName}</span>
+          <div class="absolute bottom-full mb-2 hidden group-hover:block bg-slate-900 text-white text-xs p-2 rounded whitespace-nowrap z-10 shadow-lg">
+            ${Math.round(day.calories)} kcal<br>P: ${Math.round(day.protein)}g C: ${Math.round(day.carbs)}g F: ${Math.round(day.fat)}g
+          </div>
+        `;
+        container.appendChild(bar);
+      });
+    }
+
+    function updateRing(macro, pct) {
+      const circle = document.getElementById(`ring-${macro}`);
+      const text = document.getElementById(`ring-${macro}-pct`);
+      const circumference = 251.2;
+      circle.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+      text.textContent = `${Math.round(pct)}%`;
+    }
+
+    function renderTable(daily) {
+      const tbody = document.getElementById('daily-table-body'); tbody.innerHTML = '';
+      daily.forEach(day => {
+        const dateLabel = dateUtils.formatDate(day.date, 'weekday');
+        const isToday = dateUtils.isSameDay(day.date, new Date());
+        const tr = document.createElement('tr');
+        tr.className = `hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${isToday ? 'bg-primary-50/50 dark:bg-primary-900/10' : ''}`;
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">
+            <div>${dateLabel}</div><div class="text-xs text-slate-500 font-normal">${dateUtils.formatDate(day.date, 'short')}</div>
+          </td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">${Math.round(day.calories)}</td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300 hidden sm:table-cell">${Math.round(day.protein)}g</td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300 hidden sm:table-cell">${Math.round(day.carbs)}g</td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300 hidden sm:table-cell">${Math.round(day.fat)}g</td>
+          <td class="px-4 py-3 text-right"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${day.meal_count > 0 ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'} text-xs font-semibold">${day.meal_count || 0}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportReport() {
+      if (!nutritionData) return;
+      const lines = [`MealFlow Nutrition Report (${dateUtils.formatDate(currentWeekStart, 'short')})`, '=====================================', `Average Calories: ${Math.round(nutritionData.averages.calories)}`, `Average Protein: ${Math.round(nutritionData.averages.protein)}g`, `Average Carbs: ${Math.round(nutritionData.averages.carbs)}g`, `Average Fat: ${Math.round(nutritionData.averages.fat)}g`, '', 'Daily Breakdown:'];
+      nutritionData.daily.forEach(d => lines.push(`${dateUtils.formatDate(d.date, 'short')}: ${Math.round(d.calories)} kcal (P: ${Math.round(d.protein)}g, C: ${Math.round(d.carbs)}g, F: ${Math.round(d.fat)}g)`));
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `nutrition-report-${dateUtils.toISODate(currentWeekStart)}.txt`; a.click();
+      toast.success('Report exported successfully');
+    }
+
+    function showLoading(isLoading) {
+      document.getElementById('loading-state').classList.toggle('hidden', !isLoading);
+      document.getElementById('nutrition-content').classList.toggle('hidden', isLoading);
+      document.getElementById('error-state').classList.add('hidden');
+    }
+
+    init();
+  </script>
+</body>
+</html>

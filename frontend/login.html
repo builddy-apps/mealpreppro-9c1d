@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MealFlow - Sign In</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d', 950: '#052e16' },
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12', 950: '#431407' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scale-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+    .animate-scale-in { animation: scale-in 0.3s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+  <header class="fixed top-0 left-0 right-0 z-10 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <span class="text-lg font-bold text-slate-900 dark:text-white">MealFlow</span>
+      </a>
+      <button id="dark-toggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all focus:ring-2 focus:ring-primary-500" aria-label="Toggle dark mode">
+        <svg id="dark-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="light-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="min-h-screen flex items-center justify-center p-4 pt-20">
+    <div class="w-full max-w-md">
+      <div id="auth-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-fade-in">
+        <div class="p-8 pb-6">
+          <div class="text-center mb-8">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h1 id="form-title" class="text-2xl font-bold text-slate-900 dark:text-white">Welcome Back</h1>
+            <p id="form-subtitle" class="text-slate-600 dark:text-slate-400 mt-2">Sign in to your account to continue</p>
+          </div>
+
+          <div id="error-message" class="hidden mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
+            <div class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <p id="error-text" class="text-sm text-red-700 dark:text-red-300 flex-1"></p>
+              <button id="hide-error" class="text-red-400 hover:text-red-500"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+
+          <form id="login-form" class="space-y-5">
+            <div>
+              <label for="login-email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Email Address</label>
+              <input type="email" id="login-email" name="email" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" placeholder="you@example.com">
+            </div>
+            <div>
+              <label for="login-password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Password</label>
+              <div class="relative">
+                <input type="password" id="login-password" name="password" required class="w-full px-4 py-3 pr-12 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" placeholder="Enter your password">
+                <button type="button" class="password-toggle absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors" data-input="login-password" aria-label="Toggle password visibility">
+                  <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="login-remember" class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-primary-600 focus:ring-primary-500 bg-white dark:bg-slate-800"><span class="text-sm text-slate-600 dark:text-slate-400">Remember me</span></label>
+              <a href="#" class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">Forgot password?</a>
+            </div>
+            <button type="submit" class="submit-btn w-full py-3 px-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-all active:scale-95">Sign In</button>
+          </form>
+
+          <form id="signup-form" class="space-y-5 hidden">
+            <div>
+              <label for="signup-name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Full Name</label>
+              <input type="text" id="signup-name" name="name" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" placeholder="John Doe">
+            </div>
+            <div>
+              <label for="signup-email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Email Address</label>
+              <input type="email" id="signup-email" name="email" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" placeholder="you@example.com">
+            </div>
+            <div>
+              <label for="signup-password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Password</label>
+              <div class="relative">
+                <input type="password" id="signup-password" name="password" required minlength="6" class="w-full px-4 py-3 pr-12 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" placeholder="Min. 6 characters">
+                <button type="button" class="password-toggle absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors" data-input="signup-password" aria-label="Toggle password visibility">
+                  <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Dietary Preferences <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <div class="flex flex-wrap gap-2" id="dietary-tags">
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Keto" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Keto</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Vegan" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Vegan</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Vegetarian" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Vegetarian</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Gluten-Free" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Gluten-Free</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Dairy-Free" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Dairy-Free</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Low-Carb" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Low-Carb</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Paleo" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Paleo</span></label>
+                <label class="dietary-tag cursor-pointer"><input type="checkbox" name="dietary" value="Whole30" class="hidden peer"><span class="px-3 py-1.5 rounded-full text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 peer-checked:bg-primary-100 peer-checked:border-primary-500 peer-checked:text-primary-700 dark:peer-checked:bg-primary-900/30 dark:peer-checked:border-primary-500 dark:peer-checked:text-primary-300 transition-all hover:border-slate-400 dark:hover:border-slate-600">Whole30</span></label>
+              </div>
+            </div>
+            <div>
+              <label for="max-cook-time" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Max Daily Cook Time: <span id="cook-time-display" class="font-semibold text-primary-600 dark:text-primary-400">60 minutes</span></label>
+              <input type="range" id="max-cook-time" name="max_cook_time" min="15" max="180" step="15" value="60" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-600">
+              <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-1"><span>15m</span><span>60m</span><span>120m</span><span>180m</span></div>
+            </div>
+            <button type="submit" class="submit-btn w-full py-3 px-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-all active:scale-95">Create Account</button>
+          </form>
+
+          <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400"><span id="toggle-text">Don't have an account?</span> <button id="toggle-mode" class="ml-1 text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-700 dark:hover:text-primary-300 transition-colors focus:outline-none focus:underline">Sign up</button></p>
+        </div>
+        <div class="px-8 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700"><p class="text-xs text-center text-slate-500 dark:text-slate-400">By continuing, you agree to our <a href="#" class="hover:text-slate-700 dark:hover:text-slate-300 underline">Terms</a> and <a href="#" class="hover:text-slate-700 dark:hover:text-slate-300 underline">Privacy</a></p></div>
+      </div>
+      <div id="loading-overlay" class="hidden fixed inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center"><div class="text-center"><div class="w-12 h-12 border-4 border-primary-200 dark:border-primary-900 border-t-primary-600 rounded-full animate-spin mx-auto"></div><p class="mt-4 text-slate-600 dark:text-slate-400 font-medium">Processing...</p></div></div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('authToken');
+    if (token) { try { const p = JSON.parse(atob(token.split('.')[1])); if (p.exp * 1000 > Date.now()) window.location.href = 'dashboard.html'; } catch { localStorage.removeItem('authToken'); } }
+    
+    const savedDark = localStorage.getItem('darkMode');
+    if (savedDark === 'true' || (!savedDark && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+
+    document.getElementById('dark-toggle').onclick = () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('darkMode', isDark);
+    };
+
+    let isLogin = true;
+    const card = document.getElementById('auth-card'), loginForm = document.getElementById('login-form'), signupForm = document.getElementById('signup-form'), title = document.getElementById('form-title'), subtitle = document.getElementById('form-subtitle'), toggleText = document.getElementById('toggle-text'), toggleBtn = document.getElementById('toggle-mode');
+
+    function toggleMode() {
+      isLogin = !isLogin;
+      card.classList.remove('animate-fade-in');
+      card.classList.add('animate-scale-in');
+      if (isLogin) { loginForm.classList.remove('hidden'); signupForm.classList.add('hidden'); title.textContent = 'Welcome Back'; subtitle.textContent = 'Sign in to your account to continue'; toggleText.textContent = "Don't have an account?"; toggleBtn.textContent = 'Sign up'; }
+      else { loginForm.classList.add('hidden'); signupForm.classList.remove('hidden'); title.textContent = 'Create Account'; subtitle.textContent = 'Start your meal planning journey'; toggleText.textContent = 'Already have an account?'; toggleBtn.textContent = 'Sign in'; }
+      setTimeout(() => { card.classList.remove('animate-scale-in'); card.classList.add('animate-fade-in'); }, 50);
+    }
+    toggleBtn.onclick = toggleMode;
+
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+      btn.onclick = () => {
+        const input = document.getElementById(btn.dataset.input);
+        const eyeOpen = btn.querySelector('.eye-open'), eyeClosed = btn.querySelector('.eye-closed');
+        if (input.type === 'password') { input.type = 'text'; eyeOpen.classList.add('hidden'); eyeClosed.classList.remove('hidden'); }
+        else { input.type = 'password'; eyeOpen.classList.remove('hidden'); eyeClosed.classList.add('hidden'); }
+      };
+    });
+
+    document.getElementById('max-cook-time').oninput = (e) => {
+      const v = parseInt(e.target.value), h = Math.floor(v / 60), m = v % 60;
+      document.getElementById('cook-time-display').textContent = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m} minutes`;
+    };
+
+    function showError(msg) { document.getElementById('error-text').textContent = msg; document.getElementById('error-message').classList.remove('hidden'); }
+    function hideError() { document.getElementById('error-message').classList.add('hidden'); }
+    document.getElementById('hide-error').onclick = hideError;
+
+    function setLoading(loading) {
+      const overlay = document.getElementById('loading-overlay'), btns = document.querySelectorAll('.submit-btn');
+      if (loading) { overlay.classList.remove('hidden'); btns.forEach(b => { b.disabled = true; b.classList.add('opacity-70', 'cursor-not-allowed'); }); }
+      else { overlay.classList.add('hidden'); btns.forEach(b => { b.disabled = false; b.classList.remove('opacity-70', 'cursor-not-allowed'); }); }
+    }
+
+    async function handleAuth(e, endpoint, getData) {
+      e.preventDefault();
+      hideError();
+      setLoading(true);
+      const form = e.target;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getData(form)) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        localStorage.setItem('authToken', data.data.token);
+        localStorage.setItem('currentUser', JSON.stringify(data.data.user));
+        window.location.href = 'dashboard.html';
+      } catch (err) { showError(err.message); }
+      finally { setLoading(false); }
+    }
+
+    loginForm.onsubmit = (e) => handleAuth(e, '/api/auth/login', f => ({ email: f.email.value.trim(), password: f.password.value }));
+    signupForm.onsubmit = (e) => handleAuth(e, '/api/auth/register', f => {
+      const dietary = Array.from(f.querySelectorAll('input[name="dietary"]:checked')).map(cb => cb.value);
+      return { name: f.name.value.trim(), email: f.email.value.trim(), password: f.password.value, dietary_preferences: dietary.length ? dietary.join(',') : null };
+    });
+  </script>
+</body>
+</html>

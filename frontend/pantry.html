@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MealFlow - Pantry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d', 950: '#052e16' },
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12', 950: '#431407' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+  <header class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </div>
+          <span class="text-lg font-bold text-slate-900 dark:text-white">MealFlow</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="dashboard.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Dashboard</a>
+        <a href="calendar.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Calendar</a>
+        <a href="recipes.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Recipes</a>
+        <a href="grocery.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Grocery List</a>
+        <a href="pantry.html" class="px-3 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50 rounded-lg">Pantry</a>
+        <a href="nutrition.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Nutrition</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="dark-toggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" aria-label="Toggle dark mode">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-24 pb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 animate-fade-in">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Pantry Inventory</h1>
+        <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">Track what you have and never run out</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="add-item-btn" class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium text-sm transition-all hover:scale-105 active:scale-95 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Item
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 animate-fade-in" style="animation-delay: 0.1s;">
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Total Items</p>
+        <p id="total-items" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Expiring Soon</p>
+        <p id="expiring-items" class="text-2xl font-bold text-accent-600 dark:text-accent-400 mt-1">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold tracking-wider">Low Stock</p>
+        <p id="low-stock-items" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">0</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 mb-6 animate-fade-in" style="animation-delay: 0.2s;">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="search-input" placeholder="Search pantry..." class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all">
+      </div>
+      <select id="category-filter" class="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all">
+        <option value="">All Categories</option>
+        <option value="Produce">Produce</option>
+        <option value="Dairy">Dairy</option>
+        <option value="Meat">Meat</option>
+        <option value="Grains">Grains</option>
+        <option value="Canned">Canned</option>
+        <option value="Spices">Spices</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div id="loading-state" class="flex flex-col items-center justify-center py-12 hidden">
+      <div class="w-10 h-10 border-4 border-slate-200 dark:border-slate-700 border-t-primary-600 rounded-full animate-spin"></div>
+      <p class="mt-4 text-slate-600 dark:text-slate-400 text-sm">Loading pantry...</p>
+    </div>
+
+    <div id="empty-state" class="hidden flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+      <svg class="w-16 h-16 text-slate-300 dark:text-slate-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Pantry is empty</h3>
+      <p class="text-slate-600 dark:text-slate-400 text-sm mb-6 text-center">Start by adding items you have on hand.</p>
+      <button onclick="document.getElementById('add-item-btn').click()" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium text-sm transition-colors">Add Your First Item</button>
+    </div>
+
+    <div id="pantry-list" class="space-y-6"></div>
+  </main>
+
+  <div id="add-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-slate-900 rounded-xl shadow-2xl p-6 transform transition-all scale-95 opacity-0" id="modal-content">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Add Pantry Item</h2>
+      <form id="add-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Item Name</label>
+          <input type="text" name="name" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none" placeholder="e.g., Chicken Breast">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Quantity</label>
+            <input type="number" name="quantity" step="0.1" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none" placeholder="1">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Unit</label>
+            <input type="text" name="unit" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none" placeholder="lbs, pcs, kg">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select name="category" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+              <option value="Produce">Produce</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Meat">Meat</option>
+              <option value="Grains">Grains</option>
+              <option value="Canned">Canned</option>
+              <option value="Spices">Spices</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Expiry Date</label>
+            <input type="date" name="expiry_date" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+          </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+          <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-medium text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Cancel</button>
+          <button type="submit" class="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium text-sm transition-colors">Add Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { fetchWithAuth, toast, dateUtils, debounce, darkMode } from './app.js';
+    import { checkAuthAndRedirect, isAuthenticated } from './auth-client.js';
+
+    let allItems = [];
+    const categoryOrder = ['Produce', 'Dairy', 'Meat', 'Grains', 'Canned', 'Spices', 'Other'];
+    let editingId = null;
+
+    async function initPantry() {
+      if (!isAuthenticated()) { checkAuthAndRedirect(true); return; }
+      
+      document.getElementById('dark-toggle').onclick = () => darkMode.toggle();
+      document.getElementById('add-item-btn').onclick = openModal;
+      document.getElementById('add-form').onsubmit = handleAddItem;
+      
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', debounce(handleFilter, 300));
+      
+      document.getElementById('category-filter').addEventListener('change', handleFilter);
+      
+      await loadPantry();
+    }
+
+    async function loadPantry() {
+      showLoading(true);
+      try {
+        const res = await fetchWithAuth('/api/pantry');
+        if (res.success) {
+          allItems = res.data || [];
+          handleFilter();
+        } else {
+          throw new Error(res.error || 'Failed to load pantry');
+        }
+      } catch (err) {
+        toast.error(err.message);
+        document.getElementById('pantry-list').innerHTML = `<div class="text-center text-red-500 py-8">Failed to load pantry items</div>`;
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function handleFilter() {
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const category = document.getElementById('category-filter').value;
+      
+      let filtered = allItems;
+      
+      if (search) {
+        filtered = filtered.filter(item => item.name.toLowerCase().includes(search));
+      }
+      
+      if (category) {
+        filtered = filtered.filter(item => item.category === category);
+      }
+
+      updateStats(filtered);
+      renderPantry(filtered);
+    }
+
+    function updateStats(items) {
+      const now = new Date();
+      const expiring = items.filter(i => {
+        if (!i.expiry_date) return false;
+        const exp = new Date(i.expiry_date);
+        const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+        return diffDays <= 7;
+      }).length;
+      
+      const lowStock = items.filter(i => i.quantity < 3).length;
+      
+      document.getElementById('total-items').textContent = items.length;
+      document.getElementById('expiring-items').textContent = expiring;
+      document.getElementById('low-stock-items').textContent = lowStock;
+    }
+
+    function renderPantry(items) {
+      const container = document.getElementById('pantry-list');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (items.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      
+      const grouped = {};
+      categoryOrder.forEach(cat => grouped[cat] = []);
+      items.forEach(item => {
+        if (grouped[item.category]) grouped[item.category].push(item);
+        else grouped['Other'].push(item);
+      });
+
+      let html = '';
+      const now = new Date();
+
+      categoryOrder.forEach(category => {
+        const catItems = grouped[category];
+        if (catItems.length === 0) return;
+        
+        html += `
+          <div class="animate-fade-in">
+            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-primary-500"></span>
+              ${category}
+            </h3>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        `;
+        
+        catItems.forEach(item => {
+          const isLow = item.quantity < 3;
+          let expiryStatus = '';
+          if (item.expiry_date) {
+            const exp = new Date(item.expiry_date);
+            const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) expiryStatus = '<span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">Expired</span>';
+            else if (diffDays <= 3) expiryStatus = `<span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400">${diffDays}d left</span>`;
+            else if (diffDays <= 7) expiryStatus = `<span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">Soon</span>`;
+          }
+
+          if (editingId === item.id) {
+            html += `
+              <form onsubmit="window.handleUpdate(event, ${item.id})" class="p-4 border-b border-slate-100 dark:border-slate-800 last:border-0 grid grid-cols-2 gap-3 items-center animate-fade-in bg-slate-50 dark:bg-slate-800/50">
+                <input type="text" name="name" value="${item.name}" required class="col-span-2 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500 outline-none">
+                <div class="flex gap-2">
+                  <input type="number" step="0.1" name="quantity" value="${item.quantity}" required class="flex-1 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500 outline-none">
+                  <input type="text" name="unit" value="${item.unit || ''}" placeholder="unit" class="w-16 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500 outline-none">
+                </div>
+                <input type="date" name="expiry_date" value="${item.expiry_date || ''}" class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-primary-500 outline-none">
+                <div class="col-span-2 flex justify-end gap-2 mt-2">
+                  <button type="button" onclick="window.cancelEdit()" class="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors">Cancel</button>
+                  <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors">Save</button>
+                </div>
+              </form>
+            `;
+          } else {
+            html += `
+              <div class="group p-4 border-b border-slate-100 dark:border-slate-800 last:border-0 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                  ${isLow ? '<div class="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" title="Low stock"></div>' : ''}
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center">
+                      <p class="font-medium text-slate-900 dark:text-white truncate">${item.name}</p>
+                      ${expiryStatus}
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      ${item.quantity} ${item.unit || ''} 
+                      ${item.expiry_date ? `· Exp: ${dateUtils.formatDate(item.expiry_date, 'short')}` : ''}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onclick="window.startEdit(${item.id})" class="p-1.5 text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/30 rounded-lg transition-all" title="Edit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button onclick="window.deleteItem(${item.id})" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-all" title="Delete">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        });
+        
+        html += `</div></div>`;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function openModal() {
+      const modal = document.getElementById('add-modal');
+      const content = document.getElementById('modal-content');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+      }, 10);
+      document.querySelector('[name="name"]').focus();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('add-modal');
+      const content = document.getElementById('modal-content');
+      content.classList.add('scale-95', 'opacity-0');
+      content.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+      document.getElementById('add-form').reset();
+    }
+
+    async function handleAddItem(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      try {
+        await fetchWithAuth('/api/pantry', {
+          method: 'POST',
+          body: JSON.stringify(data)
+        });
+        toast.success('Item added to pantry');
+        closeModal();
+        await loadPantry();
+      } catch (err) {
+        toast.error(err.message);
+      }
+    }
+
+    window.startEdit = (id) => {
+      editingId = id;
+      handleFilter();
+    };
+
+    window.cancelEdit = () => {
+      editingId = null;
+      handleFilter();
+    };
+
+    window.handleUpdate = async (e, id) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      try {
+        await fetchWithAuth(`/api/pantry/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(data)
+        });
+        toast.success('Item updated');
+        editingId = null;
+        await loadPantry();
+      } catch (err) {
+        toast.error(err.message);
+      }
+    };
+
+    window.deleteItem = async (id) => {
+      if (!confirm('Are you sure you want to delete this item?')) return;
+      
+      try {
+        await fetchWithAuth(`/api/pantry/${id}`, { method: 'DELETE' });
+        toast.success('Item deleted');
+        await loadPantry();
+      } catch (err) {
+        toast.error(err.message);
+      }
+    };
+
+    function showLoading(show) {
+      const loader = document.getElementById('loading-state');
+      const list = document.getElementById('pantry-list');
+      const empty = document.getElementById('empty-state');
+      
+      if (show) {
+        loader.classList.remove('hidden');
+        list.classList.add('hidden');
+        empty.classList.add('hidden');
+        empty.classList.remove('flex');
+      } else {
+        loader.classList.add('hidden');
+        list.classList.remove('hidden');
+      }
+    }
+
+    initPantry();
+  </script>
+</body>
+</html>

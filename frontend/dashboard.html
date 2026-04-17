@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MealFlow - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d', 950: '#052e16' },
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12', 950: '#431407' },
+            breakfast: { bg: '#fef9c3', text: '#854d0e', darkBg: '#422006', darkText: '#fef9c3' },
+            lunch: { bg: '#dcfce7', text: '#166534', darkBg: '#14532d', darkText: '#dcfce7' },
+            dinner: { bg: '#dbeafe', text: '#1e40af', darkBg: '#1e3a8a', darkText: '#dbeafe' },
+            snack: { bg: '#fce7f3', text: '#9d174d', darkBg: '#831843', darkText: '#fce7f3' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slide-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+    .animate-slide-up { animation: slide-up 0.5s ease-out forwards; }
+    .animate-pulse-subtle { animation: pulse-subtle 2s ease-in-out infinite; }
+    .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+    .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+    .carousel-container { scroll-behavior: smooth; scrollbar-width: none; }
+    .carousel-container::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
+  <header class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="menu-toggle" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <span class="text-lg font-bold text-slate-900 dark:text-white">MealFlow</span>
+        </a>
+      </div>
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="dashboard.html" class="px-3 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50 rounded-lg">Dashboard</a>
+        <a href="calendar.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Calendar</a>
+        <a href="recipes.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Recipes</a>
+        <a href="grocery.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Grocery List</a>
+        <a href="pantry.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Pantry</a>
+        <a href="nutrition.html" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors">Nutrition</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <span id="user-greeting" class="hidden sm:block text-sm text-slate-600 dark:text-slate-400"></span>
+        <button id="dark-toggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all focus:ring-2 focus:ring-primary-500" aria-label="Toggle dark mode">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-24 pb-8">
+    <div id="loading-state" class="flex flex-col items-center justify-center min-h-96">
+      <div class="w-12 h-12 border-4 border-primary-200 dark:border-primary-800 border-t-primary-600 rounded-full animate-spin"></div>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">Loading your dashboard...</p>
+    </div>
+
+    <div id="dashboard-content" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Good <span id="greeting-time">Morning</span>, <span id="user-name">User</span>!</h1>
+          <p class="text-slate-600 dark:text-slate-400 mt-1" id="current-date"></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="handleSmartPlan()" class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-medium shadow-lg shadow-primary-500/30 hover:shadow-primary-500/40 transition-all active:scale-95">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Smart Plan
+          </button>
+          <button onclick="handleLazyWeek()" class="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-accent-300 dark:hover:border-accent-600 text-slate-700 dark:text-slate-300 rounded-xl font-medium shadow-sm hover:shadow-md transition-all active:scale-95">
+            <svg class="w-5 h-5 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Lazy Week
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in stagger-1">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-950/50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Meals Planned</p>
+              <p class="text-2xl font-bold text-slate-900 dark:text-white" id="meals-planned">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-accent-100 dark:bg-accent-950/50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Grocery Items</p>
+              <p class="text-2xl font-bold text-slate-900 dark:text-white" id="grocery-items">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center">
+              <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Expiring Soon</p>
+              <p class="text-2xl font-bold text-slate-900 dark:text-white" id="expiring-items">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="first-time-cta" class="hidden bg-gradient-to-r from-primary-500 to-accent-500 rounded-2xl p-6 text-white shadow-lg animate-fade-in stagger-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold">Welcome to MealFlow!</h3>
+            <p class="text-white/90 mt-1">Let's create your first smart meal plan based on your preferences.</p>
+          </div>
+          <button onclick="handleSmartPlan()" class="whitespace-nowrap px-6 py-3 bg-white text-primary-600 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all active:scale-95">
+            Generate Plan
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in stagger-2">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-900 dark:text-white">Today's Meals</h2>
+            <a href="calendar.html" class="text-sm text-primary-600 dark:text-primary-400 hover:underline">View Calendar</a>
+          </div>
+          <div id="today-meals" class="p-5 space-y-3 min-h-48">
+            <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+              <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p>No meals planned for today</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-900 dark:text-white">Upcoming Batch Prep</h2>
+            <span id="batch-count" class="text-sm bg-primary-100 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 px-2.5 py-1 rounded-full font-medium">0 sessions</span>
+          </div>
+          <div id="batch-prep" class="p-5 min-h-48">
+            <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+              <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              <p>No batch prep sessions scheduled</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm animate-fade-in stagger-3">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="font-semibold text-slate-900 dark:text-white">Recent Favorites</h2>
+          <a href="recipes.html" class="text-sm text-primary-600 dark:text-primary-400 hover:underline">View All Recipes</a>
+        </div>
+        <div class="p-5">
+          <div id="favorites-carousel" class="carousel-container flex gap-4 overflow-x-auto pb-2">
+            <div class="text-center py-8 text-slate-500 dark:text-slate-400 w-full">
+              <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              <p>No favorite recipes yet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { fetchWithAuth, toast, darkMode, dateUtils } from './app.js';
+    import { isAuthenticated, logout, getUserId } from './auth-client.js';
+
+    if (!isAuthenticated()) {
+      window.location.href = 'login.html';
+    }
+
+    const mealTypeIcons = {
+      breakfast: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>',
+      lunch: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
+      dinner: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>',
+      snack: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>'
+    };
+
+    const mealTypeColors = {
+      breakfast: 'bg-breakfast-bg dark:bg-breakfast-darkBg text-breakfast-text dark:text-breakfast-darkText',
+      lunch: 'bg-lunch-bg dark:bg-lunch-darkBg text-lunch-text dark:text-lunch-darkText',
+      dinner: 'bg-dinner-bg dark:bg-dinner-darkBg text-dinner-text dark:text-dinner-darkText',
+      snack: 'bg-snack-bg dark:bg-snack-darkBg text-snack-text dark:text-snack-darkText'
+    };
+
+    async function loadDashboard() {
+      try {
+        const [userRes, planRes, groceryRes, pantryRes, favRes] = await Promise.all([
+          fetchWithAuth('/api/auth/me'),
+          fetchWithAuth('/api/meal-plans/current'),
+          fetchWithAuth('/api/grocery-list'),
+          fetchWithAuth('/api/pantry'),
+          fetchWithAuth('/api/favorites')
+        ]);
+
+        const user = userRes.data;
+        const mealPlan = planRes.data;
+        const groceryList = groceryRes.data || [];
+        const pantryItems = pantryRes.data || [];
+        const favorites = favRes.data || [];
+
+        document.getElementById('user-name').textContent = user.name.split(' ')[0];
+        document.getElementById('user-greeting').textContent = user.name;
+
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+        document.getElementById('greeting-time').textContent = greeting;
+        document.getElementById('current-date').textContent = dateUtils.formatDate(new Date(), 'long');
+
+        const todayStr = dateUtils.toISODate(new Date());
+        const todayMeals = mealPlan?.slots?.filter(s => s.date === todayStr) || [];
+        const totalMeals = mealPlan?.slots?.length || 0;
+
+        document.getElementById('meals-planned').textContent = `${totalMeals}/28`;
+        document.getElementById('grocery-items').textContent = groceryList.length;
+
+        const expiringCount = pantryItems.filter(item => {
+          if (!item.expiry_date) return false;
+          const expiry = new Date(item.expiry_date);
+          const days = Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
+          return days <= 5;
+        }).length;
+        document.getElementById('expiring-items').textContent = expiringCount;
+
+        if (totalMeals === 0) {
+          document.getElementById('first-time-cta').classList.remove('hidden');
+        }
+
+        renderTodayMeals(todayMeals);
+        renderBatchPrep(mealPlan?.slots || []);
+        renderFavorites(favorites);
+
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('dashboard-content').classList.remove('hidden');
+      } catch (err) {
+        toast.error(err.message);
+        document.getElementById('loading-state').innerHTML = `
+          <div class="text-center">
+            <svg class="w-12 h-12 mx-auto mb-3 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <p class="text-slate-600 dark:text-slate-400">Failed to load dashboard</p>
+            <button onclick="location.reload()" class="mt-3 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderTodayMeals(meals) {
+      const container = document.getElementById('today-meals');
+      if (meals.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+            <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <p>No meals planned for today</p>
+            <a href="calendar.html" class="inline-flex items-center gap-1 mt-2 text-primary-600 dark:text-primary-400 hover:underline text-sm">
+              Plan your meals <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      const mealOrder = ['breakfast', 'lunch', 'dinner', 'snack'];
+      container.innerHTML = mealOrder.map(type => {
+        const meal = meals.find(m => m.meal_type === type);
+        if (!meal) return '';
+
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-lg ${mealTypeColors[type]} hover:opacity-90 transition-opacity cursor-pointer" onclick="window.location.href='recipes.html'">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-white/50 dark:bg-black/20 flex items-center justify-center">
+              ${mealTypeIcons[type]}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm capitalize">${type}</p>
+              <p class="text-sm font-semibold truncate">${meal.recipe_name || 'Recipe not found'}</p>
+            </div>
+            ${meal.calories ? `<span class="text-xs opacity-75">${meal.calories} cal</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBatchPrep(slots) {
+      const container = document.getElementById('batch-prep');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const batchRecipes = slots.filter(s => {
+        const slotDate = new Date(s.date);
+        slotDate.setHours(0, 0, 0, 0);
+        const daysDiff = Math.ceil((slotDate - today) / (1000 * 60 * 60 * 24));
+        return daysDiff >= 0 && daysDiff <= 7 && s.is_batch_friendly && (slotDate.getDay() === 0 || slotDate.getDay() === 6);
+      });
+
+      document.getElementById('batch-count').textContent = `${batchRecipes.length} sessions`;
+
+      if (batchRecipes.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+            <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <p>No batch prep sessions scheduled</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = batchRecipes.slice(0, 3).map(slot => `
+        <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-950/50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-slate-900 dark:text-white truncate">${slot.recipe_name || 'Recipe'}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${dateUtils.getRelativeDays(slot.date)} · ${slot.meal_type}</p>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-full bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300">Batch</span>
+        </div>
+      `).join('');
+    }
+
+    function renderFavorites(favorites) {
+      const container = document.getElementById('favorites-carousel');
+      if (favorites.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500 dark:text-slate-400 w-full">
+            <svg class="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <p>No favorite recipes yet</p>
+            <a href="recipes.html" class="inline-flex items-center gap-1 mt-2 text-primary-600 dark:text-primary-400 hover:underline text-sm">
+              Browse recipes <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = favorites.slice(0, 6).map(fav => `
+        <div class="flex-shrink-0 w-48 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer hover:scale-105 border border-slate-200 dark:border-slate-700">
+          <div class="aspect-video rounded-lg bg-gradient-to-br from-primary-400 to-accent-400 mb-3 flex items-center justify-center">
+            <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <h3 class="font-medium text-slate-900 dark:text-white text-sm truncate">${fav.name}</h3>
+          <div class="flex items-center gap-2 mt-1">
+            ${fav.prep_time ? `<span class="text-xs text-slate-500 dark:text-slate-400">${fav.prep_time}m</span>` : ''}
+            ${fav.calories ? `<span class="text-xs text-slate-500 dark:text-slate-400">· ${fav.calories} cal</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.handleSmartPlan = async function() {
+      try {
+        toast.info('Generating your smart meal plan...');
+        const res = await fetchWithAuth('/api/meal-plans/smart-generate', { method: 'POST' });
+        if (res.success) {
+          toast.success('Smart plan generated successfully!');
+          setTimeout(() => loadDashboard(), 1000);
+        }
+      } catch (err) {
+        toast.error(err.message);
+      }
+    };
+
+    window.handleLazyWeek = async function() {
+      try {
+        toast.info('Setting up your lazy week...');
+        const res = await fetchWithAuth('/api/meal-plans/smart-generate', { 
+          method: 'POST',
+          body: JSON.stringify({ lazy_mode: true })
+        });
+        if (res.success) {
+          toast.success('Lazy week plan created!');
+          setTimeout(() => loadDashboard(), 1000);
+        }
+      } catch (err) {
+        toast.error(err.message);
+      }
+    };
+
+    window.handleLogout = logout;
+
+    document.getElementById('dark-toggle').addEventListener('click', () => darkMode.toggle());
+
+    loadDashboard();
+  </script>
+</body>
+</html>
